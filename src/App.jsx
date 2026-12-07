@@ -321,7 +321,8 @@ export default function App() {
         </section>
 
         {/* 3. Save the date */}
-        <section className="page save" style={bg('save')}>
+        <section className="page save" style={bg('save-plain')}>
+          <Art name="save-couple" className="couple-img save-couple" />
           <Reveal stagger className="layer">
             <h2 className="script-title t-save at" style={at(11.8)}>save the date</h2>
             <p className="subtitle at" style={at(18.8)}>Counting Down To The Big Day</p>
@@ -333,7 +334,7 @@ export default function App() {
         {/* 4. Events */}
         <section className="page events" style={bg('events')}>
           <div className="layer">
-            {EVENTS.map((e, i) => <EventCard key={e.key} e={e} t={i ? 53.4 : 4.4} />)}
+            {EVENTS.map((e, i) => <EventCard key={e.key} e={e} t={i ? 51.4 : 6.75} />)}
           </div>
         </section>
 

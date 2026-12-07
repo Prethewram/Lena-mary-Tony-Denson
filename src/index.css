@@ -251,3 +251,14 @@ main.show { opacity: 1; }
   .page.opening .layer { inset: 0; top: 0; height: 100svh; }
   .couple-img { bottom: calc(100lvh - 100svh); max-height: 57svh; }
 }
+
+.save-couple {
+  max-height: 49%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+@media (max-width: 600px) {
+  .page.save { --u: calc(min(100svh, 100vw * 1600 / 722) / 100); background-size: cover; }
+  .page.save .layer { inset: 0; top: 0; height: 100svh; }
+  .save-couple { max-height: 47svh; }
+}
