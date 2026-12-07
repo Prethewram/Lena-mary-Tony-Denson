@@ -236,4 +236,6 @@ main.show { opacity: 1; }
   .music-btn svg { width: 19px; height: 19px; }
 }
 /* events page uses the full design height, so never crop it vertically */
-@media (max-width: 600px) { .page.events { --frame-h: min(max(100lvh, calc(100vw * 1600 / 722)), 100lvh); --u: calc(var(--frame-h) / 100); } }
+/* lay the event details out inside the *visible* screen (100svh) so the
+   View Location button is never hidden behind the iOS/Android browser toolbar */
+@media (max-width: 600px) { .page.events { --u: calc(min(100svh, 100vw * 1600 / 722) / 100); background-size: cover; } }
