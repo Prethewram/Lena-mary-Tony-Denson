@@ -294,7 +294,8 @@ export default function App() {
         {opened && <ScrollProgress />}
 
         {/* 1. Join us to celebrate */}
-        <section className="page opening" style={bg('opening')}>
+        <section className="page opening" style={bg('opening-plain')}>
+          <Art name="couple" className="couple-img" />
           <div className="layer">
             <Art name="rings" className="rings-img at" style={at(17.7)} />
             <h2 className="script-title t-celebrate at" style={at(30)}>join us to celebrate</h2>

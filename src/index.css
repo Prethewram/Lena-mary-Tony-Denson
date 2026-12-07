@@ -239,3 +239,15 @@ main.show { opacity: 1; }
 /* lay the event details out inside the *visible* screen (100svh) so the
    View Location button is never hidden behind the iOS/Android browser toolbar */
 @media (max-width: 600px) { .page.events { --u: calc(min(100svh, 100vw * 1600 / 722) / 100); background-size: cover; } }
+
+/* opening: full couple + bouquet artwork, never cropped */
+.couple-img {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto;
+  width: 100%; height: auto; max-height: 56%; object-fit: contain; object-position: bottom center;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .page.opening { --u: calc(min(100svh, 100vw * 1600 / 722) / 100); background-size: cover; }
+  .page.opening .layer { inset: 0; top: 0; height: 100svh; }
+  .couple-img { bottom: calc(100lvh - 100svh); max-height: 57svh; }
+}
