@@ -92,11 +92,12 @@ section, footer {
 .verse span { display: block; }
 
 /* 1. hero */
-.hero { gap: 2rem; }
-.monogram-img { position: relative; z-index: 2; width: min(72vw, 420px); animation: monoIn 2s cubic-bezier(.2, .8, .2, 1) both; }
-.lead { position: relative; z-index: 2; color: var(--maroon); font-size: clamp(1rem, 4.2vw, 1.35rem); animation: rise 1.4s ease .8s both; }
+.monogram-sec { gap: 2rem; padding-bottom: 0; }
+.monogram-img { position: relative; z-index: 2; width: min(72vw, 420px); opacity: 0; }
+.in-view .monogram-img { opacity: 1; animation: monoIn 2s cubic-bezier(.2, .8, .2, 1) both; }
+.lead { position: relative; z-index: 2; color: var(--maroon); font-size: clamp(1rem, 4.2vw, 1.35rem); }
 .scroll-hint { position: relative; z-index: 2; color: var(--maroon); font-size: 1.5rem; animation: bounce 2s infinite; }
-.hero .art.tl { width: clamp(170px, 46vw, 360px); }
+.monogram-sec .art.tl { width: clamp(170px, 46vw, 360px); }
 
 /* 2. families */
 .families .content { gap: .6rem; }
@@ -132,7 +133,7 @@ section, footer {
 .couple-img { position: relative; width: min(100%, 560px); }
 
 /* 5. celebrate */
-footer { justify-content: flex-start; padding-bottom: 0; background: linear-gradient(180deg, transparent, #fcf1ec 30%, #fcf1ec 70%, transparent); }
+.opening { justify-content: flex-start; padding-bottom: 0; padding-top: 6rem; background: linear-gradient(180deg, transparent, #fcf1ec 30%, #fcf1ec 70%, transparent); }
 .rings-img { position: relative; width: clamp(170px, 46vw, 280px); animation: ringFloat 4s ease-in-out infinite; }
 .quote { color: #2a1a1a; font-size: clamp(1.05rem, 4.4vw, 1.4rem); }
 .couple-img.back { width: min(100%, 720px); }
@@ -189,5 +190,10 @@ footer { justify-content: flex-start; padding-bottom: 0; background: linear-grad
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .couple-img { -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, #000 78%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 .blessings-box { width: calc(100% + 2.5rem); margin: -2rem -1.25rem 0; padding-top: 3rem; }
-.hero, .events { padding-bottom: clamp(9rem, 42vw, 26rem); }
+.events { padding-bottom: clamp(9rem, 42vw, 26rem); }
 @media (min-width: 900px) { .art.bottom { width: 100%; } }
+
+/* the garden art sits behind the bottom of the monogram section, above the blessings band */
+.monogram-sec .art.bottom { bottom: 7.5rem; }
+.monogram-sec .lead { margin-bottom: clamp(9rem, 42vw, 22rem); }
+.opening .scroll-hint { margin: 1rem 0 2rem; }

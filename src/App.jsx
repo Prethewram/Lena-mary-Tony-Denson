@@ -190,7 +190,7 @@ function useScrollTyping(active) {
   useEffect(() => {
     if (!active) return
     const root = document.querySelector('main')
-    const skip = '.hero, svg, .countdown, .typewriter, .progress, .scroll-hint, .db-main, .db-side, .btn'
+    const skip = '.opening, svg, .countdown, .typewriter, .progress, .scroll-hint, .db-main, .db-side, .btn'
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) =>
         n.nodeValue.trim() && !n.parentElement.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
@@ -311,16 +311,19 @@ export default function App() {
         {opened && <ScrollProgress />}
         <Petals />
 
-        {/* 1. Monogram */}
-        <section className="hero">
-          <Art name="tl-berries" className="tl" />
-          <Art name="tr-roses" className="tr" />
-          <Art name="bottom-garden" className="bottom" />
-          <img className="monogram-img" src={art('monogram')} alt="LT monogram" />
-          <p className="lead">
-            Please Join Us For The Celebration
-            <br />Of Love, Friendship And Togetherness..
-          </p>
+        {/* 1. Celebrate (opening screen) */}
+        <section className="opening">
+          <Art name="tr-red" className="tr wide" />
+          <div className="content">
+            <Reveal variant="zoom">
+              <Art name="rings" className="rings-img" />
+            </Reveal>
+            <h2 className="script-title">join us to celebrate</h2>
+            <p className="quote">“As The Year Draws To A Close, We Begin Our Life Together.”</p>
+          </div>
+          <Reveal variant="up" className="couple-wrap">
+            <Art name="couple-back" className="couple-img back" />
+          </Reveal>
           <div className="scroll-hint">↓</div>
         </section>
 
@@ -350,18 +353,7 @@ export default function App() {
           </Reveal>
         </section>
 
-        {/* 3. Events */}
-        <section className="events">
-          <Art name="tl-berries" className="tl" />
-          <Art name="tr-roses" className="tr" />
-          <Art name="sprig" className="left-mid" />
-          <Art name="bottom-garden" className="bottom" />
-          <div className="content">
-            {EVENTS.map((e) => <EventCard key={e.key} e={e} />)}
-          </div>
-        </section>
-
-        {/* 4. Save the date */}
+        {/* 3. Save the date */}
         <section className="save">
           <Art name="tl-ivory" className="tl" />
           <div className="content">
@@ -379,19 +371,27 @@ export default function App() {
           </Reveal>
         </section>
 
-        {/* 5. Celebrate */}
-        <footer>
-          <Art name="tr-red" className="tr wide" />
+        {/* 4. Events */}
+        <section className="events">
+          <Art name="tl-berries" className="tl" />
+          <Art name="tr-roses" className="tr" />
+          <Art name="sprig" className="left-mid" />
+          <Art name="bottom-garden" className="bottom" />
           <div className="content">
-            <Reveal variant="zoom">
-              <Art name="rings" className="rings-img" />
-            </Reveal>
-            <Typewriter text="join us to celebrate" className="script-title" />
-            <p className="quote">“As The Year Draws To A Close, We Begin Our Life Together.”</p>
+            {EVENTS.map((e) => <EventCard key={e.key} e={e} />)}
           </div>
-          <Reveal variant="up" className="couple-wrap">
-            <Art name="couple-back" className="couple-img back" />
-          </Reveal>
+        </section>
+
+        {/* 5. Monogram & blessings */}
+        <footer className="monogram-sec">
+          <Art name="tl-berries" className="tl" />
+          <Art name="tr-roses" className="tr" />
+          <Art name="bottom-garden" className="bottom" />
+          <img className="monogram-img" src={art('monogram')} alt="LT monogram" />
+          <p className="lead">
+            Please Join Us For The Celebration
+            <br />Of Love, Friendship And Togetherness..
+          </p>
           <div className="blessings-box">
             <p className="small">With Love &amp; Blessings From</p>
             <p className="blessings">Ethan John &amp; Edwin John</p>
