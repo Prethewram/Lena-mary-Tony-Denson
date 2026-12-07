@@ -128,7 +128,6 @@ function useSectionPaging(active) {
     if (!active) return
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     let locked = false
-    let touchY = null
 
     const pages = () => [...document.querySelectorAll('main > section, main > footer')]
     const go = (dir) => {
@@ -151,14 +150,7 @@ function useSectionPaging(active) {
       e.preventDefault()
       go(Math.sign(e.deltaY))
     }
-    const onTouchStart = (e) => { touchY = e.touches[0].clientY }
-    const onTouchMove = (e) => { if (touchY !== null) e.preventDefault() }
-    const onTouchEnd = (e) => {
-      if (touchY === null) return
-      const dy = touchY - e.changedTouches[0].clientY
-      touchY = null
-      if (Math.abs(dy) > 40) go(Math.sign(dy))
-    }
+    // touch swipes use native CSS scroll-snap (see index.css) so mobile browser bars can collapse
     const onKey = (e) => {
       const down = ['ArrowDown', 'PageDown', ' '].includes(e.key)
       const up = ['ArrowUp', 'PageUp'].includes(e.key)
@@ -168,15 +160,9 @@ function useSectionPaging(active) {
     }
 
     addEventListener('wheel', onWheel, { passive: false })
-    addEventListener('touchstart', onTouchStart, { passive: true })
-    addEventListener('touchmove', onTouchMove, { passive: false })
-    addEventListener('touchend', onTouchEnd)
     addEventListener('keydown', onKey)
     return () => {
       removeEventListener('wheel', onWheel)
-      removeEventListener('touchstart', onTouchStart)
-      removeEventListener('touchmove', onTouchMove)
-      removeEventListener('touchend', onTouchEnd)
       removeEventListener('keydown', onKey)
     }
   }, [active])

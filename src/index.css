@@ -2,6 +2,9 @@
    don't support svh/lvh: there 1vh is used instead. */
 :root { --svh: 1vh; --lvh: 1vh; }
 @supports (height: 1svh) { :root { --svh: 1svh; --lvh: 1lvh; } }
+/* --dvh follows the browser bars: small while they show, large once they hide */
+:root { --dvh: var(--svh); }
+@supports (height: 1dvh) { :root { --dvh: 1dvh; } }
 
 :root {
   --bg: #fbf8f1;
@@ -9,7 +12,7 @@
   --red: #a3121c;
   --ink: #4a1518;
   /* 1u = 1% of a design page's height; pages keep the designs' 722×1600 shape */
-  --page-h: min(calc(var(--svh) * 100), calc(100vw * 1600 / 722));
+  --page-h: min(calc(var(--dvh) * 100), calc(100vw * 1600 / 722));
   --page-w: calc(var(--page-h) * 722 / 1600);
   --u: calc(var(--page-h) / 100);
   font-family: 'Prata', Georgia, serif;
@@ -241,14 +244,14 @@ main.show { opacity: 1; }
   .music-btn svg { width: 19px; height: 19px; }
 }
 /* events page uses the full design height, so never crop it vertically */
-/* lay the event details out inside the *visible* screen (calc(var(--svh) * 100)) so the
+/* lay the event details out inside the *visible* screen (calc(var(--dvh) * 100)) so the
    View Location button is never hidden behind the iOS/Android browser toolbar */
 /* phones: text is sized from the screen WIDTH (like the design), vertical
    spacing is fitted to the visible height so nothing goes under the toolbar */
 @media (max-width: 600px) {
   .page.events {
-    --v: var(--svh);
-    --u: min(calc(100vw * 16 / 722), calc(var(--svh) * 1.15));
+    --v: var(--dvh);
+    --u: min(calc(100vw * 16 / 722), calc(var(--dvh) * 1.15));
     background-size: cover;
   }
 }
@@ -260,9 +263,9 @@ main.show { opacity: 1; }
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  .page.opening { --u: calc(min(calc(var(--svh) * 100), 100vw * 1600 / 722) / 100); background-size: cover; }
-  .page.opening .layer { inset: 0; top: 0; height: calc(var(--svh) * 100); }
-  .couple-img { bottom: calc(calc(var(--lvh) * 100) - calc(var(--svh) * 100)); max-height: calc(var(--svh) * 57); }
+  .page.opening { --u: calc(min(calc(var(--dvh) * 100), 100vw * 1600 / 722) / 100); background-size: cover; }
+  .page.opening .layer { inset: 0; top: 0; height: calc(var(--dvh) * 100); }
+  .couple-img { bottom: calc(calc(var(--lvh) * 100) - calc(var(--dvh) * 100)); max-height: calc(var(--dvh) * 57); }
 }
 
 .save-couple {
@@ -273,11 +276,11 @@ main.show { opacity: 1; }
 @media (max-width: 600px) {
   /* the couple fills the full width at the bottom; title/date/countdown fit above it */
   .page.save {
-    --v: calc((calc(var(--svh) * 100) - 100vw * 1.026) / 55);
+    --v: calc((calc(var(--dvh) * 100) - 100vw * 1.026) / 55);
     --u: min(calc(100vw * 16 / 722), calc(var(--v) * 1.25));
     background-size: cover;
   }
-  .page.save .layer { inset: 0; top: 0; height: calc(var(--svh) * 100); }
+  .page.save .layer { inset: 0; top: 0; height: calc(var(--dvh) * 100); }
   .save-couple { max-height: none; width: 100%; -webkit-mask-image: none; mask-image: none; }
 }
 @media (max-width: 600px) {
@@ -323,5 +326,13 @@ main.show { opacity: 1; }
 }
 .events-map:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
 @media (max-width: 600px) {
-  .page.events { --vis-w: 100vw; --vis-h: calc(var(--svh) * 100); }
+  .page.events { --vis-w: 100vw; --vis-h: calc(var(--dvh) * 100); }
+}
+
+/* touch screens: native snap scrolling (one page per swipe). Unlike the JS
+   paging it lets iOS Safari / Android Chrome hide their toolbars, so every page
+   gets the full screen height. */
+@media (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+  main > section, main > footer { scroll-snap-align: start; scroll-snap-stop: always; }
 }
