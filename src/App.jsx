@@ -242,7 +242,7 @@ function EventCard({ e, t }) {
           )}
         </svg>
         <p className="place at" style={at(34.8)}>{e.place}</p>
-        <a className="btn at" style={at(39.2)} href={e.map} target="_blank" rel="noreferrer">View Location</a>
+        {!e.home && <a className="btn at" style={at(39.2)} href={e.map} target="_blank" rel="noreferrer">View Location</a>}
       </div>
     </Reveal>
   )
@@ -252,21 +252,55 @@ const SAVE_THE_DATE = EVENTS[1]
 
 export default function App() {
   const [opened, setOpened] = useState(false)
+  const [stage, setStage] = useState(0)
+  const audioRef = useRef(null)
+  const [muted, setMuted] = useState(false)
+  const toggleMute = () => {
+    const a = audioRef.current
+    if (!a) return
+    a.muted = !a.muted
+    if (!a.muted && a.paused) a.play().catch(() => {})
+    setMuted(a.muted)
+  }
+  const openEnvelope = () => {
+    if (stage) return
+    audioRef.current?.play().catch(() => {})
+    setStage(1)
+    setTimeout(() => setStage(2), 900)
+    setTimeout(() => setOpened(true), 2600)
+  }
   useSectionObserver(opened)
   useSectionPaging(opened)
 
   return (
     <>
-      <div className={`envelope-screen ${opened ? 'gone' : ''}`}>
-        <Art name="tl-pink" className="env-tl" />
-        <Art name="br-pink" className="env-br" />
-        <button className="envelope" onClick={() => setOpened(true)} aria-label="Open invitation">
+      <div className={`envelope-screen stage-${stage} ${opened ? 'gone' : ''}`}>
+        <p className="inv-kicker">You Are Invited</p>
+        <h1 className="inv-names">Lena &amp; Tony</h1>
+        <button className="envelope" onClick={openEnvelope} aria-label="Open invitation">
+          <div className="env-back" />
+          <div className="env-card">
+            <Art name="rings" className="env-rings" />
+            <span className="env-card-names">Lena Mary<br />&amp;<br />Tony Denson</span>
+            <span className="env-card-date">26 . 12 . 2026</span>
+          </div>
+          <div className="env-pocket" />
           <div className="env-flap" />
-          <div className="env-body" />
           <span className="seal">LT</span>
         </button>
-        <p className="tap">Tap to open the invitation</p>
+        <p className="tap">Click To Open</p>
       </div>
+
+      <audio ref={audioRef} src="/music/bgm.mp3" loop preload="auto" />
+      {opened && (
+        <button className={`music-btn ${muted ? 'off' : ''}`} onClick={toggleMute} aria-label={muted ? 'Unmute music' : 'Mute music'}>
+          {muted ? (
+            <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M17 9l5 6M22 9l-5 6" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+          )}
+        </button>
+      )}
 
       <main className={opened ? 'show' : ''}>
         {opened && <ScrollProgress />}
