@@ -254,7 +254,7 @@ export default function App() {
   const [opened, setOpened] = useState(false)
   const [stage, setStage] = useState(0)
   const audioRef = useRef(null)
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(true)
   const toggleMute = () => {
     const a = audioRef.current
     if (!a) return
@@ -291,7 +291,7 @@ export default function App() {
         <p className="tap">Click To Open</p>
       </div>
 
-      <audio ref={audioRef} src="/music/bgm.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/music/bgm.mp3" loop muted preload="auto" />
       {opened && (
         <button className={`music-btn ${muted ? 'off' : ''}`} onClick={toggleMute} aria-label={muted ? 'Unmute music' : 'Mute music'}>
           {muted ? (
