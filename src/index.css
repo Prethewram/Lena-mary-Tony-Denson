@@ -295,3 +295,28 @@ main.show { opacity: 1; }
 .page.events .ev-date .db-day { font-size: calc(var(--u) * 6.8); }
 .page.events .place { font-size: calc(var(--u) * 1.31); }
 .page.events .btn { font-size: calc(var(--u) * 1.59); }
+
+/* ---------- events page = the design image, never cropped where the text is ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.page.events {
+  /* visible area of the page */
+  --vis-w: var(--page-w); --vis-h: var(--page-h);
+  /* image width: fill the screen (cover), but shrink if needed so the text band
+     (design y 90–1515) always fits inside the visible height */
+  --bw: min(max(var(--vis-w), calc(var(--vis-h) * 722 / 1600)), calc(var(--vis-h) * 722 / 1425));
+}
+.events-card {
+  position: absolute; left: 50%; width: var(--bw); aspect-ratio: 722 / 1600;
+  translate: -50% 0;
+  top: calc(var(--vis-h) / 2 - var(--bw) * 802 / 722);
+}
+.events-img { width: 100%; height: 100%; display: block; }
+.events-map {
+  position: absolute; display: block; border-radius: 2px;
+  left: calc(242 / 722 * 100%); width: calc(238 / 722 * 100%);
+  top: calc(1446 / 1600 * 100%); height: calc(62 / 1600 * 100%);
+}
+.events-map:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .page.events { --vis-w: 100vw; --vis-h: 100svh; }
+}

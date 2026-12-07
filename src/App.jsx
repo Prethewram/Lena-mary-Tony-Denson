@@ -333,8 +333,20 @@ export default function App() {
 
         {/* 4. Events */}
         <section className="page events" style={bg('events')}>
-          <div className="layer">
-            {EVENTS.map((e, i) => <EventCard key={e.key} e={e} t={i ? 51.4 : 6.75} />)}
+          {/* the designed card itself, shown whole; text kept below for screen readers */}
+          <div className="events-card">
+            <img className="events-img" src="/bg/events-full.webp" alt="" aria-hidden="true" decoding="async" />
+            <a className="events-map" href={EVENTS[1].map} target="_blank" rel="noreferrer" aria-label="View location of St. Mary's Church, Pariyaram" />
+          </div>
+          <div className="sr-only">
+            {EVENTS.map((e) => (
+              <div key={e.key}>
+                <h3>{e.title}</h3>
+                <p>{e.subtitle}</p>
+                <p>{e.weekday} {e.day} {e.month} {e.year}, {e.part}</p>
+                <p>{e.place}</p>
+              </div>
+            ))}
           </div>
         </section>
 
