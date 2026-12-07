@@ -135,24 +135,12 @@ function useSectionPaging(active) {
       if (locked) return
       const els = pages()
       const y = scrollY
-      const vh = innerHeight
-      // section currently filling the top of the screen
-      let i = els.findIndex((el) => el.offsetTop + el.offsetHeight > y + 2)
-      if (i < 0) i = els.length - 1
-      const cur = els[i]
-      let target
-      if (dir > 0) {
-        const bottom = cur.offsetTop + cur.offsetHeight
-        if (bottom - (y + vh) > 4) target = Math.min(bottom - vh, y + vh * 0.85) // rest of a tall section
-        else if (i < els.length - 1) target = els[i + 1].offsetTop
-        else return
-      } else {
-        if (y - cur.offsetTop > 4) target = Math.max(cur.offsetTop, y - vh * 0.85)
-        else if (i > 0) {
-          const prev = els[i - 1]
-          target = Math.max(prev.offsetTop, prev.offsetTop + prev.offsetHeight - vh)
-        } else return
-      }
+      // every page is one screen tall: find the page nearest the top and jump a whole page
+      let i = 0
+      els.forEach((el, k) => { if (Math.abs(el.offsetTop - y) < Math.abs(els[i].offsetTop - y)) i = k })
+      const next = i + dir
+      if (next < 0 || next >= els.length) return
+      const target = els[next].offsetTop
       locked = true
       scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' })
       setTimeout(() => { locked = false }, reduce ? 150 : 850)
