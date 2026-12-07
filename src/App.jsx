@@ -117,50 +117,6 @@ function Reveal({ children, className = '', variant = 'up', stagger = false }) {
   )
 }
 
-/**
- * Scroll-linked typing: letters appear as the heading moves up the screen and
- * disappear again when scrolling back up.
- */
-function Typewriter({ text, as: Tag = 'h2', className = '' }) {
-  const ref = useRef(null)
-  const typedRef = useRef(null)
-  const ghostRef = useRef(null)
-  const caretRef = useRef(null)
-  useEffect(() => {
-    let last = -1
-    // Writes straight to the DOM so typing keeps pace with the scroll.
-    const update = () => {
-      const el = ref.current
-      if (!el) return
-      const top = el.getBoundingClientRect().top
-      // starts typing when the heading enters at the bottom, done by 45% from the top
-      const start = innerHeight * 0.95
-      const end = innerHeight * 0.45
-      const p = Math.min(1, Math.max(0, (start - top) / (start - end)))
-      const n = Math.round(p * text.length)
-      if (n === last) return
-      last = n
-      typedRef.current.textContent = text.slice(0, n)
-      ghostRef.current.textContent = text.slice(n)
-      caretRef.current.classList.toggle('done', n >= text.length)
-    }
-    update()
-    addEventListener('scroll', update, { passive: true })
-    addEventListener('resize', update)
-    return () => {
-      removeEventListener('scroll', update)
-      removeEventListener('resize', update)
-    }
-  }, [text])
-  return (
-    <Tag ref={ref} className={`typewriter ${className}`} aria-label={text}>
-      <span ref={typedRef} aria-hidden="true" />
-      <span ref={caretRef} className="caret" aria-hidden="true" />
-      <span ref={ghostRef} className="tw-ghost" aria-hidden="true">{text}</span>
-    </Tag>
-  )
-}
-
 /** Thin progress bar at the top that fills as you scroll. */
 function ScrollProgress() {
   const [p, setP] = useState(0)
@@ -182,56 +138,76 @@ function ScrollProgress() {
 }
 
 /**
- * Scroll-linked typing for every piece of text in <main>: each text run types out
- * as it moves up the screen and erases when scrolling back.
- * Skips SVG, the live countdown and the headings that use <Typewriter>.
+ * Page-by-page scrolling: one wheel flick, swipe or arrow key moves to the next
+ * (or previous) section. A section taller than the screen is stepped through first.
  */
-function useScrollTyping(active) {
+function useSectionPaging(active) {
   useEffect(() => {
     if (!active) return
-    const root = document.querySelector('main')
-    const skip = '.opening, svg, .countdown, .typewriter, .progress, .scroll-hint, .db-main, .db-side, .btn'
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) =>
-        n.nodeValue.trim() && !n.parentElement.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
-    })
-    const items = []
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) items.push({ node: n, full: n.nodeValue })
-    items.forEach((it) => {
-      it.ghost = document.createElement('span')
-      it.ghost.className = 'tw-ghost'
-      it.ghost.setAttribute('aria-hidden', 'true')
-      it.node.after(it.ghost)
-      it.last = -1
-    })
-    const update = () => {
-      const start = innerHeight * 0.95
-      const end = innerHeight * 0.5
-      // how much further the page can still scroll; text near the very bottom
-      // must finish typing by the time the page is scrolled all the way down
-      const remaining = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY)
-      for (const it of items) {
-        const top = it.node.parentElement.getBoundingClientRect().top
-        const e = Math.max(end, top - remaining - 1)
-        const s = Math.max(start, e + 80)
-        const p = Math.min(1, Math.max(0, (s - top) / (s - e)))
-        const n = Math.round(p * it.full.length)
-        if (n === it.last) continue
-        it.last = n
-        it.node.nodeValue = it.full.slice(0, n)
-        it.ghost.textContent = it.full.slice(n)
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let locked = false
+    let touchY = null
+
+    const pages = () => [...document.querySelectorAll('main > section, main > footer')]
+    const go = (dir) => {
+      if (locked) return
+      const els = pages()
+      const y = scrollY
+      const vh = innerHeight
+      // section currently filling the top of the screen
+      let i = els.findIndex((el) => el.offsetTop + el.offsetHeight > y + 2)
+      if (i < 0) i = els.length - 1
+      const cur = els[i]
+      let target
+      if (dir > 0) {
+        const bottom = cur.offsetTop + cur.offsetHeight
+        if (bottom - (y + vh) > 4) target = Math.min(bottom - vh, y + vh * 0.85) // rest of a tall section
+        else if (i < els.length - 1) target = els[i + 1].offsetTop
+        else return
+      } else {
+        if (y - cur.offsetTop > 4) target = Math.max(cur.offsetTop, y - vh * 0.85)
+        else if (i > 0) {
+          const prev = els[i - 1]
+          target = Math.max(prev.offsetTop, prev.offsetTop + prev.offsetHeight - vh)
+        } else return
       }
+      locked = true
+      scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' })
+      setTimeout(() => { locked = false }, reduce ? 150 : 850)
     }
-    update()
-    addEventListener('scroll', update, { passive: true })
-    addEventListener('resize', update)
+
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaY) < 4) return
+      e.preventDefault()
+      go(Math.sign(e.deltaY))
+    }
+    const onTouchStart = (e) => { touchY = e.touches[0].clientY }
+    const onTouchMove = (e) => { if (touchY !== null) e.preventDefault() }
+    const onTouchEnd = (e) => {
+      if (touchY === null) return
+      const dy = touchY - e.changedTouches[0].clientY
+      touchY = null
+      if (Math.abs(dy) > 40) go(Math.sign(dy))
+    }
+    const onKey = (e) => {
+      const down = ['ArrowDown', 'PageDown', ' '].includes(e.key)
+      const up = ['ArrowUp', 'PageUp'].includes(e.key)
+      if (!down && !up) return
+      e.preventDefault()
+      go(down ? 1 : -1)
+    }
+
+    addEventListener('wheel', onWheel, { passive: false })
+    addEventListener('touchstart', onTouchStart, { passive: true })
+    addEventListener('touchmove', onTouchMove, { passive: false })
+    addEventListener('touchend', onTouchEnd)
+    addEventListener('keydown', onKey)
     return () => {
-      removeEventListener('scroll', update)
-      removeEventListener('resize', update)
-      items.forEach((it) => {
-        it.node.nodeValue = it.full
-        it.ghost.remove()
-      })
+      removeEventListener('wheel', onWheel)
+      removeEventListener('touchstart', onTouchStart)
+      removeEventListener('touchmove', onTouchMove)
+      removeEventListener('touchend', onTouchEnd)
+      removeEventListener('keydown', onKey)
     }
   }, [active])
 }
@@ -292,7 +268,7 @@ const SAVE_THE_DATE = EVENTS[1]
 export default function App() {
   const [opened, setOpened] = useState(false)
   useSectionObserver(opened)
-  useScrollTyping(opened)
+  useSectionPaging(opened)
 
   return (
     <>
@@ -324,7 +300,6 @@ export default function App() {
           <Reveal variant="up" className="couple-wrap">
             <Art name="couple-back" className="couple-img back" />
           </Reveal>
-          <div className="scroll-hint">↓</div>
         </section>
 
         {/* 2. Families & names */}
@@ -337,7 +312,7 @@ export default function App() {
               "I hold you in my heart, for we have shared together God's blessings."
               <span>Philippians 1:7</span>
             </p>
-            <Typewriter text="join us" className="script-title" />
+            <h2 className="script-title">join us</h2>
             <h2 className="serif-title">Engagement Ceremony</h2>
             <p className="parents">Late Mr. Stanly Joseph &amp; Mrs. Lateesha Stanly</p>
             <p className="small">Lena Nivas, St. Mary's ITC, Pariyaram</p>
@@ -357,7 +332,7 @@ export default function App() {
         <section className="save">
           <Art name="tl-ivory" className="tl" />
           <div className="content">
-            <Typewriter text="save the date" className="script-title" />
+            <h2 className="script-title">save the date</h2>
             <p className="subtitle">Counting Down To The Big Day</p>
             <Reveal variant="zoom">
               <DateBlock e={SAVE_THE_DATE} />
@@ -371,16 +346,26 @@ export default function App() {
           </Reveal>
         </section>
 
-        {/* 4. Events */}
-        <section className="events">
-          <Art name="tl-berries" className="tl" />
-          <Art name="tr-roses" className="tr" />
-          <Art name="sprig" className="left-mid" />
-          <Art name="bottom-garden" className="bottom" />
-          <div className="content">
-            {EVENTS.map((e) => <EventCard key={e.key} e={e} />)}
-          </div>
-        </section>
+        {/* 4. Events — one screen each */}
+        {EVENTS.map((e, i) => (
+          <section className={`events ${i ? 'second' : 'first'}`} key={e.key}>
+            {i === 0 ? (
+              <>
+                <Art name="tl-berries" className="tl" />
+                <Art name="tr-roses" className="tr" />
+                <Art name="sprig" className="left-mid" />
+              </>
+            ) : (
+              <>
+                <Art name="tr-roses" className="tr" />
+                <Art name="bottom-garden" className="bottom" />
+              </>
+            )}
+            <div className="content">
+              <EventCard e={e} />
+            </div>
+          </section>
+        ))}
 
         {/* 5. Monogram & blessings */}
         <footer className="monogram-sec">
