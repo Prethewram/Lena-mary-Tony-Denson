@@ -209,7 +209,7 @@ main.show { opacity: 1; }
 /* ---------- Music toggle ---------- */
 .music-btn {
   position: fixed; z-index: 1000;
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
   right: max(12px, calc((100vw - var(--page-w)) / 2 + 12px));
   width: 50px; height: 50px; border-radius: 50%; border: 2px solid #f6e4c4; cursor: pointer;
   background: var(--maroon); box-shadow: 0 6px 16px rgba(92, 10, 14, .35);
