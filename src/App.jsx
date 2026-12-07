@@ -33,6 +33,7 @@ const EVENTS = [
 ]
 
 const art = (name) => `${import.meta.env.BASE_URL}art/${name}.webp`
+const bg = (name) => ({ backgroundImage: `url(${import.meta.env.BASE_URL}bg/${name}.webp)` })
 
 /** A piece of watercolor artwork cut from the design, positioned by CSS class. */
 function Art({ name, className = '' }) {
@@ -40,25 +41,6 @@ function Art({ name, className = '' }) {
 }
 
 
-function Petals() {
-  const petals = Array.from({ length: 18 }, (_, i) => ({
-    left: Math.random() * 100,
-    delay: Math.random() * 12,
-    dur: 9 + Math.random() * 8,
-    size: 8 + Math.random() * 10,
-    i,
-  }))
-  return (
-    <div className="petals" aria-hidden="true">
-      {petals.map((p) => (
-        <span
-          key={p.i}
-          style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, width: p.size, height: p.size }}
-        />
-      ))}
-    </div>
-  )
-}
 
 function useCountdown(target) {
   const [now, setNow] = useState(Date.now())
@@ -285,102 +267,61 @@ export default function App() {
 
       <main className={opened ? 'show' : ''}>
         {opened && <ScrollProgress />}
-        <Petals />
 
-        {/* 1. Celebrate (opening screen) */}
-        <section className="opening">
-          <Art name="tr-red" className="tr wide" />
-          <div className="content">
-            <Reveal variant="zoom">
-              <Art name="rings" className="rings-img" />
-            </Reveal>
+        {/* 1. Join us to celebrate */}
+        <section className="page opening" style={bg('opening')}>
+          <div className="layer">
+            <Art name="rings" className="rings-img" />
             <h2 className="script-title">join us to celebrate</h2>
             <p className="quote">“As The Year Draws To A Close, We Begin Our Life Together.”</p>
           </div>
-          <Reveal variant="up" className="couple-wrap">
-            <Art name="couple-back" className="couple-img back" />
-          </Reveal>
         </section>
 
         {/* 2. Families & names */}
-        <section className="families">
-          <Art name="tl-pink" className="tl wide" />
-          <Art name="left-leaves" className="left-mid" />
-          <Art name="br-pink" className="br" />
-          <Reveal stagger className="content">
-            <p className="verse">
-              "I hold you in my heart, for we have shared together God's blessings."
-              <span>Philippians 1:7</span>
-            </p>
+        <section className="page families" style={bg('families')}>
+          <Reveal stagger className="layer">
             <h2 className="script-title">join us</h2>
             <h2 className="serif-title">Engagement Ceremony</h2>
             <p className="parents">Late Mr. Stanly Joseph &amp; Mrs. Lateesha Stanly</p>
-            <p className="small">Lena Nivas, St. Mary's ITC, Pariyaram</p>
             <p className="small">
               Cordially Invites You And Family To Grace The Auspicious
               <br />Occasion Of The Betrothal Of Our Daughter
             </p>
-            <h2 className="name">lena mary</h2>
+            <h2 className="name first">lena mary</h2>
             <span className="name amp">&amp;</span>
             <h2 className="name">tony denson</h2>
             <p className="parents">S/O. Mr. Denson M &amp; Mrs. Rose Beena PJ</p>
-            <p className="small">"Bethel" Panoneri West, Chala, Kannur</p>
           </Reveal>
         </section>
 
         {/* 3. Save the date */}
-        <section className="save">
-          <Art name="tl-ivory" className="tl" />
-          <div className="content">
+        <section className="page save" style={bg('save')}>
+          <Reveal stagger className="layer">
             <h2 className="script-title">save the date</h2>
             <p className="subtitle">Counting Down To The Big Day</p>
-            <Reveal variant="zoom">
-              <DateBlock e={SAVE_THE_DATE} />
-            </Reveal>
-            <Reveal variant="zoom">
-              <Countdown />
-            </Reveal>
-          </div>
-          <Reveal variant="up" className="couple-wrap">
-            <Art name="couple-embrace" className="couple-img" />
+            <DateBlock e={SAVE_THE_DATE} />
+            <Countdown />
           </Reveal>
         </section>
 
-        {/* 4. Events — one screen each */}
-        {EVENTS.map((e, i) => (
-          <section className={`events ${i ? 'second' : 'first'}`} key={e.key}>
-            {i === 0 ? (
-              <>
-                <Art name="tl-berries" className="tl" />
-                <Art name="tr-roses" className="tr" />
-                <Art name="sprig" className="left-mid" />
-              </>
-            ) : (
-              <>
-                <Art name="tr-roses" className="tr" />
-                <Art name="bottom-garden" className="bottom" />
-              </>
-            )}
-            <div className="content">
-              <EventCard e={e} />
-            </div>
-          </section>
-        ))}
-
-        {/* 5. Monogram & blessings */}
-        <footer className="monogram-sec">
-          <Art name="tl-berries" className="tl" />
-          <Art name="tr-roses" className="tr" />
-          <Art name="bottom-garden" className="bottom" />
-          <img className="monogram-img" src={art('monogram')} alt="LT monogram" />
-          <p className="lead">
-            Please Join Us For The Celebration
-            <br />Of Love, Friendship And Togetherness..
-          </p>
-          <div className="blessings-box">
-            <p className="small">With Love &amp; Blessings From</p>
-            <p className="blessings">Ethan John &amp; Edwin John</p>
+        {/* 4. Events */}
+        <section className="page events" style={bg('events')}>
+          <div className="layer">
+            {EVENTS.map((e) => <EventCard key={e.key} e={e} />)}
           </div>
+        </section>
+
+        {/* 5. Monogram */}
+        <footer className="page monogram-sec" style={bg('monogram')}>
+          <Reveal variant="zoom" className="layer">
+            <img className="monogram-img" src={art('monogram')} alt="LT monogram" />
+            <p className="lead">
+              Please Join Us For The Celebration
+              <br />Of Love, Friendship And Togetherness..
+            </p>
+            <p className="blessings-label">With Love &amp; Blessings From</p>
+            <p className="blessings">Ethan John &amp; Edwin John</p>
+          </Reveal>
         </footer>
       </main>
     </>
