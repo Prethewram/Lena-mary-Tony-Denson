@@ -36,8 +36,8 @@ const art = (name) => `${import.meta.env.BASE_URL}art/${name}.webp`
 const bg = (name) => ({ backgroundImage: `url(${import.meta.env.BASE_URL}bg/${name}.webp)` })
 
 /** A piece of watercolor artwork cut from the design, positioned by CSS class. */
-function Art({ name, className = '' }) {
-  return <img className={`art ${className}`} src={art(name)} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+function Art({ name, className = '', style }) {
+  return <img className={`art ${className}`} style={style} src={art(name)} alt="" aria-hidden="true" loading="lazy" decoding="async" />
 }
 
 
@@ -62,7 +62,7 @@ const LABELS = { days: 'Day', hours: 'Hours', minutes: 'Minutes', seconds: 'Seco
 function Countdown() {
   const t = useCountdown(EVENTS[1].date.getTime())
   return (
-    <div className="countdown">
+    <div className="countdown at" style={at(44.4)}>
       {Object.entries(t).map(([k, v]) => (
         <div key={k} className="cd-box">
           <span className="cd-num">{String(v).padStart(2, '0')}</span>
@@ -208,9 +208,12 @@ function useSectionObserver(active) {
   }, [active])
 }
 
-function DateBlock({ e }) {
+/** Positions a block `t` design-units from the top of its page (1 unit = 1% of page height). */
+const at = (t) => ({ '--t': t })
+
+function DateBlock({ e, t, className = '' }) {
   return (
-    <div className="date-block">
+    <div className={`date-block at ${className}`} style={at(t)}>
       <div className="db-side">
         <span>{e.year}</span>
         <span>{e.month}</span>
@@ -224,23 +227,23 @@ function DateBlock({ e }) {
   )
 }
 
-function EventCard({ e }) {
+function EventCard({ e, t }) {
   return (
     <Reveal className="event" stagger>
-      <h3 className="script-title">{e.title}</h3>
-      <p className="subtitle">{e.subtitle}</p>
-      <DateBlock e={e} />
-      <svg viewBox="0 0 48 48" className="venue-icon" aria-hidden="true">
-        {e.home ? (
-          <path d="M6 24 24 8l18 16M11 20v18a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V20M18 30q6 5 12 0M33 13V8h4v9" />
-        ) : (
-          <path d="M24 3v9M20 7h8M10 26 24 15l14 11M13 24v17h22V24M7 41h34M20 41v-7a4 4 0 0 1 8 0v7M24 22v3" />
-        )}
-      </svg>
-      <p className="place">{e.place}</p>
-      {e.time && <p className="place time">{e.time}</p>}
-      {e.reception && <p className="place reception">{e.reception}</p>}
-      <a className="btn" href={e.map} target="_blank" rel="noreferrer">View Location</a>
+      <div className="event-box" style={at(t)}>
+        <h3 className="script-title ev-title at" style={at(e.home ? 0.5 : 1.2)}>{e.title}</h3>
+        <p className="subtitle ev-sub at" style={at(7.65)}>{e.subtitle}</p>
+        <DateBlock e={e} t={13.4} className="ev-date" />
+        <svg viewBox="0 0 48 48" className="venue-icon at" style={at(27.6)} aria-hidden="true">
+          {e.home ? (
+            <path d="M6 24 24 8l18 16M11 20v18a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V20M18 30q6 5 12 0M33 13V8h4v9" />
+          ) : (
+            <path d="M24 3v9M20 7h8M10 26 24 15l14 11M13 24v17h22V24M7 41h34M20 41v-7a4 4 0 0 1 8 0v7M24 22v3" />
+          )}
+        </svg>
+        <p className="place at" style={at(34.8)}>{e.place}</p>
+        <a className="btn at" style={at(39.2)} href={e.map} target="_blank" rel="noreferrer">View Location</a>
+      </div>
     </Reveal>
   )
 }
@@ -271,35 +274,35 @@ export default function App() {
         {/* 1. Join us to celebrate */}
         <section className="page opening" style={bg('opening')}>
           <div className="layer">
-            <Art name="rings" className="rings-img" />
-            <h2 className="script-title">join us to celebrate</h2>
-            <p className="quote">“As The Year Draws To A Close, We Begin Our Life Together.”</p>
+            <Art name="rings" className="rings-img at" style={at(17.7)} />
+            <h2 className="script-title t-celebrate at" style={at(30)}>join us to celebrate</h2>
+            <p className="quote at" style={at(38.2)}>“As The Year Draws To A Close, We Begin Our Life Together.”</p>
           </div>
         </section>
 
         {/* 2. Families & names */}
         <section className="page families" style={bg('families')}>
           <Reveal stagger className="layer">
-            <h2 className="script-title">join us</h2>
-            <h2 className="serif-title">Engagement Ceremony</h2>
-            <p className="parents">Late Mr. Stanly Joseph &amp; Mrs. Lateesha Stanly</p>
-            <p className="small">
+            <h2 className="script-title t-joinus at" style={at(14.3)}>join us</h2>
+            <h2 className="serif-title at" style={at(21.6)}>Engagement Ceremony</h2>
+            <p className="parents at" style={at(28.9)}>Late Mr. Stanly Joseph &amp; Mrs. Lateesha Stanly</p>
+            <p className="small at" style={at(31.9)}>
               Cordially Invites You And Family To Grace The Auspicious
               <br />Occasion Of The Betrothal Of Our Daughter
             </p>
-            <h2 className="name first">lena mary</h2>
-            <span className="name amp">&amp;</span>
-            <h2 className="name">tony denson</h2>
-            <p className="parents">S/O. Mr. Denson M &amp; Mrs. Rose Beena PJ</p>
+            <h2 className="name at" style={at(40.3)}>lena mary</h2>
+            <span className="name amp at" style={at(49.7)}>&amp;</span>
+            <h2 className="name at" style={at(61.4)}>tony denson</h2>
+            <p className="parents at" style={at(72.6)}>S/O. Mr. Denson M &amp; Mrs. Rose Beena PJ</p>
           </Reveal>
         </section>
 
         {/* 3. Save the date */}
         <section className="page save" style={bg('save')}>
           <Reveal stagger className="layer">
-            <h2 className="script-title">save the date</h2>
-            <p className="subtitle">Counting Down To The Big Day</p>
-            <DateBlock e={SAVE_THE_DATE} />
+            <h2 className="script-title t-save at" style={at(11.8)}>save the date</h2>
+            <p className="subtitle at" style={at(18.8)}>Counting Down To The Big Day</p>
+            <DateBlock e={SAVE_THE_DATE} t={25} className="save-date" />
             <Countdown />
           </Reveal>
         </section>
@@ -307,20 +310,18 @@ export default function App() {
         {/* 4. Events */}
         <section className="page events" style={bg('events')}>
           <div className="layer">
-            {EVENTS.map((e) => <EventCard key={e.key} e={e} />)}
+            {EVENTS.map((e, i) => <EventCard key={e.key} e={e} t={i ? 53.4 : 4.4} />)}
           </div>
         </section>
 
         {/* 5. Monogram */}
         <footer className="page monogram-sec" style={bg('monogram')}>
           <Reveal variant="zoom" className="layer">
-            <img className="monogram-img" src={art('monogram')} alt="LT monogram" />
-            <p className="lead">
+            <img className="monogram-img at" style={at(31.6)} src={art('monogram')} alt="LT monogram" />
+            <p className="lead at" style={at(63.2)}>
               Please Join Us For The Celebration
               <br />Of Love, Friendship And Togetherness..
             </p>
-            <p className="blessings-label">With Love &amp; Blessings From</p>
-            <p className="blessings">Ethan John &amp; Edwin John</p>
           </Reveal>
         </footer>
       </main>
