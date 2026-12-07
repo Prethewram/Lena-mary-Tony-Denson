@@ -1,10 +1,15 @@
+/* Screen-height units with a fallback for older iPhones (iOS < 15.4) that
+   don't support svh/lvh: there 1vh is used instead. */
+:root { --svh: 1vh; --lvh: 1vh; }
+@supports (height: 1svh) { :root { --svh: 1svh; --lvh: 1lvh; } }
+
 :root {
   --bg: #fbf8f1;
   --maroon: #5c0a0e;
   --red: #a3121c;
   --ink: #4a1518;
   /* 1u = 1% of a design page's height; pages keep the designs' 722×1600 shape */
-  --page-h: min(100svh, calc(100vw * 1600 / 722));
+  --page-h: min(calc(var(--svh) * 100), calc(100vw * 1600 / 722));
   --page-w: calc(var(--page-h) * 722 / 1600);
   --u: calc(var(--page-h) / 100);
   font-family: 'Prata', Georgia, serif;
@@ -184,8 +189,8 @@ main.show { opacity: 1; }
      scaled like background-size: cover. Text is laid out on the same "cover"
      frame so it stays aligned with the artwork on every screen shape. */
   :root {
-    --page-h: 100lvh;
-    --frame-h: min(max(100lvh, calc(100vw * 1600 / 722)), calc(100lvh * 1.08));
+    --page-h: calc(var(--lvh) * 100);
+    --frame-h: min(max(calc(var(--lvh) * 100), calc(100vw * 1600 / 722)), calc(calc(var(--lvh) * 100) * 1.08));
     --u: calc(var(--frame-h) / 100);
   }
   main { width: 100%; box-shadow: none; }
@@ -236,14 +241,14 @@ main.show { opacity: 1; }
   .music-btn svg { width: 19px; height: 19px; }
 }
 /* events page uses the full design height, so never crop it vertically */
-/* lay the event details out inside the *visible* screen (100svh) so the
+/* lay the event details out inside the *visible* screen (calc(var(--svh) * 100)) so the
    View Location button is never hidden behind the iOS/Android browser toolbar */
 /* phones: text is sized from the screen WIDTH (like the design), vertical
    spacing is fitted to the visible height so nothing goes under the toolbar */
 @media (max-width: 600px) {
   .page.events {
-    --v: 1svh;
-    --u: min(calc(100vw * 16 / 722), calc(1svh * 1.15));
+    --v: var(--svh);
+    --u: min(calc(100vw * 16 / 722), calc(var(--svh) * 1.15));
     background-size: cover;
   }
 }
@@ -255,9 +260,9 @@ main.show { opacity: 1; }
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  .page.opening { --u: calc(min(100svh, 100vw * 1600 / 722) / 100); background-size: cover; }
-  .page.opening .layer { inset: 0; top: 0; height: 100svh; }
-  .couple-img { bottom: calc(100lvh - 100svh); max-height: 57svh; }
+  .page.opening { --u: calc(min(calc(var(--svh) * 100), 100vw * 1600 / 722) / 100); background-size: cover; }
+  .page.opening .layer { inset: 0; top: 0; height: calc(var(--svh) * 100); }
+  .couple-img { bottom: calc(calc(var(--lvh) * 100) - calc(var(--svh) * 100)); max-height: calc(var(--svh) * 57); }
 }
 
 .save-couple {
@@ -268,11 +273,11 @@ main.show { opacity: 1; }
 @media (max-width: 600px) {
   /* the couple fills the full width at the bottom; title/date/countdown fit above it */
   .page.save {
-    --v: calc((100svh - 100vw * 1.026) / 55);
+    --v: calc((calc(var(--svh) * 100) - 100vw * 1.026) / 55);
     --u: min(calc(100vw * 16 / 722), calc(var(--v) * 1.25));
     background-size: cover;
   }
-  .page.save .layer { inset: 0; top: 0; height: 100svh; }
+  .page.save .layer { inset: 0; top: 0; height: calc(var(--svh) * 100); }
   .save-couple { max-height: none; width: 100%; -webkit-mask-image: none; mask-image: none; }
 }
 @media (max-width: 600px) {
@@ -318,5 +323,5 @@ main.show { opacity: 1; }
 }
 .events-map:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
 @media (max-width: 600px) {
-  .page.events { --vis-w: 100vw; --vis-h: 100svh; }
+  .page.events { --vis-w: 100vw; --vis-h: calc(var(--svh) * 100); }
 }
