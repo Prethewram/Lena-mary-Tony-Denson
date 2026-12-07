@@ -277,7 +277,21 @@ main.show { opacity: 1; }
 }
 @media (max-width: 600px) {
   /* larger width-based titles need a little more room above their subtitles */
-  .page.events .ev-title, .page.save .t-save { translate: 0 calc(var(--u) * -0.7); }
-  .page.events .event:first-of-type .event-box { translate: 0 calc(var(--v) * -0.8); }
-  .page.events .event:last-of-type .event-box { translate: 0 calc(var(--v) * -1.4); }
+  .page.save .t-save { translate: 0 calc(var(--u) * -0.7); }
+  .page.events .event:first-of-type .event-box { translate: 0 calc(var(--v) * 1.6); }
+  .page.events .event:last-of-type .event-box { translate: 0 calc(var(--v) * 0.2); }
 }
+
+/* events page fonts matched to the design image */
+.page.events .ev-title { font-family: 'Italianno', cursive; text-transform: none; line-height: 1.1; }
+.page.events .ev-sub,
+.page.events .db-side, .page.events .db-main, .page.events .db-day,
+.page.events .place, .page.events .btn { font-family: 'Gilda Display', serif; }
+.page.events .place { letter-spacing: .03em; }
+/* sizes measured against the design image (722×1600) */
+.page.events .ev-title { font-size: calc(var(--u) * 6.85); translate: 0 calc(var(--u) * -1.06); }
+.page.events .ev-sub { font-size: calc(var(--u) * 1.81); }
+.page.events .ev-date .db-side, .page.events .ev-date .db-main { font-size: calc(var(--u) * 1.82); }
+.page.events .ev-date .db-day { font-size: calc(var(--u) * 6.8); }
+.page.events .place { font-size: calc(var(--u) * 1.31); }
+.page.events .btn { font-size: calc(var(--u) * 1.59); }
