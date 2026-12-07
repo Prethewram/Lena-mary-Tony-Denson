@@ -208,8 +208,10 @@ main.show { opacity: 1; }
 
 /* ---------- Music toggle ---------- */
 .music-btn {
-  position: fixed; right: 16px; bottom: 16px; z-index: 60;
-  width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+  position: fixed; z-index: 1000;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: max(12px, calc((100vw - var(--page-w)) / 2 + 12px));
+  width: 50px; height: 50px; border-radius: 50%; border: 2px solid #f6e4c4; cursor: pointer;
   background: var(--maroon); box-shadow: 0 6px 16px rgba(92, 10, 14, .35);
   display: flex; align-items: center; justify-content: center;
   animation: popIn .5s ease both;
