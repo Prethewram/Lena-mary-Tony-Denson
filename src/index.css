@@ -180,9 +180,17 @@ main.show { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* phones: fill the whole screen */
 @media (max-width: 600px) {
-  :root { --page-h: 100svh; --u: 1svh; }
+  /* Full-bleed on phones: the page fills the whole screen and the artwork is
+     scaled like background-size: cover. Text is laid out on the same "cover"
+     frame so it stays aligned with the artwork on every screen shape. */
+  :root {
+    --page-h: 100lvh;
+    --frame-h: min(max(100lvh, calc(100vw * 1600 / 722)), calc(100lvh * 1.08));
+    --u: calc(var(--frame-h) / 100);
+  }
   main { width: 100%; box-shadow: none; }
-  .page { background-size: auto 100%; background-position: center top; background-repeat: no-repeat; }
+  .page { background-size: auto var(--frame-h); background-position: center; background-repeat: no-repeat; }
+  .layer { inset: auto 0; top: calc((var(--page-h) - var(--frame-h)) / 2); height: var(--frame-h); }
 }
 /* fine-tuned against the design images (widths measured at 722×1600) */
 .ev-title { font-size: calc(var(--u) * 5.15); }
@@ -227,3 +235,5 @@ main.show { opacity: 1; }
   .music-btn { right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: 42px; height: 42px; }
   .music-btn svg { width: 19px; height: 19px; }
 }
+/* events page uses the full design height, so never crop it vertically */
+@media (max-width: 600px) { .page.events { --frame-h: min(max(100lvh, calc(100vw * 1600 / 722)), 100lvh); --u: calc(var(--frame-h) / 100); } }
