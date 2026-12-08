@@ -294,7 +294,7 @@ export default function App() {
           <Reveal stagger className="layer">
             <h2 className="script-title t-joinus at" style={at(14.3)}>join us</h2>
             <h2 className="serif-title at" style={at(21.6)}>Engagement Ceremony</h2>
-            <p className="parents at" style={at(28.9)}>Late Mr. Stanly Joseph &amp; Mrs. Lateesha Stanly</p>
+            <p className="parents at" style={at(28.9)}>D/O. Late Mr. Stanly Joseph &amp; Mrs. Lateesha Stanly</p>
             <p className="small at" style={at(31.9)}>
               Cordially Invites You And Family To Grace The Auspicious
               <br />Occasion Of The Betrothal Of Our Daughter
